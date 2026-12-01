@@ -21,8 +21,9 @@ This project aims to study the evolution of doctrines and methods in astronomy a
 ### Recovery and analysis of existing data
 
 * [Explorer DBpedia](DBpedia/DBpedia_explorer.md)
-* [Importer les données de DBpedia](DBpedia/DBpedia_importer_dans_base_personnelle.md)
-* [Visualiser les données de DBpedia](DBpedia/DBpedia_analyser_donnees_importees.md)
+* [Explorer WikiData](wikidata/Wikidata-exploration.md)
+* [Liste des propriétés de Wikidata](wikidata/Wikidata-liste-proprietes-population.md)
+
 
 &nbsp;
 

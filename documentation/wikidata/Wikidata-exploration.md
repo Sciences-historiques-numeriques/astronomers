@@ -2,42 +2,42 @@
 
 ### SPARQL endpoints
 
-* Official SPARQL Endpoint: https://query.wikidata.org
-* [QLever Wikidata](https://qlever.dev/wikidata)
-  * This is an alternative Wikidata Query service which is much faster (because it uses the [QLever triplestore technology](https://github.com/ad-freiburg/qlever)) but the data is not necessarily up to date.
+- Official SPARQL Endpoint: https://query.wikidata.org
+- [QLever Wikidata](https://qlever.dev/wikidata)
+  - This is an alternative Wikidata Query service which is much faster (because it uses the [QLever triplestore technology](https://github.com/ad-freiburg/qlever)) but the data is not necessarily up to date.
 
 ### Documentation about Queries in Wikidata
 
-* [SPARQL query service/queries](https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/queries): documentation.
-* Library Carpentry Wikidata: [Introduction to querying](https://librarycarpentry.github.io/lc-wikidata/05-intro_to_querying.html#top)
-* [Structure of statements in Wikidata](https://www.wikidata.org/wiki/Help:Statements)
-* Query builder: https://query.wikidata.org/querybuilder/?uselang=en
-* [Wikidata Dates](https://www.wikidata.org/wiki/Help:Dates)
+- [SPARQL query service/queries](https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/queries): documentation.
+- Library Carpentry Wikidata: [Introduction to querying](https://librarycarpentry.github.io/lc-wikidata/05-intro_to_querying.html#top)
+- [Structure of statements in Wikidata](https://www.wikidata.org/wiki/Help:Statements)
+- Query builder: https://query.wikidata.org/querybuilder/?uselang=en
+- [Wikidata Dates](https://www.wikidata.org/wiki/Help:Dates)
 
 ### SPARQL Tutorial and Standard (with examples)
 
-* [Wikidata SPARQL Tutorial](https://www.wikidata.org/wiki/Wikidata:SPARQL_tutorial)
-* [W3C SPARQL Standard (and tutorial)](https://www.w3.org/TR/sparql11-query/)
+- [Wikidata SPARQL Tutorial](https://www.wikidata.org/wiki/Wikidata:SPARQL_tutorial)
+- [W3C SPARQL Standard (and tutorial)](https://www.w3.org/TR/sparql11-query/)
 
-&nbsp;
+ 
 
 ## Inspection of available information
 
-The objective of this stage of the workflow is to analyse the available information to answer our research questions about the population in our prosopography.
+The objective here is to analyse the available information to answer our research questions about the population in our prosopography.
 
 To begin with, we select a few people from the population chosen for the research and inspect their entries in Wikidata. This allows us to identify the properties that will enable us to find the population and determine what information is available.
 
-* [Victor Ambartsumian](http://www.wikidata.org/entity/Q164396)
-  * On this page or 'card' we can inspect the RDF triples available about this person in the Wikidata knowledge graph
-  * Carefullyl inspect the properties ‘employer’ and ‘position held’
-    * Cf. the ['card' of the same person in DBpedia](https://dbpedia.org/resource/Viktor_Ambartsumian)
-    * Note the difference between a property-centered ontology and an assertion-centered ontology, which de facto contains implicit temporalities.
-* [Werner Heisenberg](http://www.wikidata.org/entity/Q40904)
+- [Victor Ambartsumian](http://www.wikidata.org/entity/Q164396)
+  - On this page or 'card' we can inspect the RDF triples available about this person in the Wikidata knowledge graph
+  - Carefullyl inspect the properties ‘employer’ and ‘position held’
+    - Cf. the ['card' of the same person in DBpedia](https://dbpedia.org/resource/Viktor_Ambartsumian)
+    - Note the difference between a property-centered ontology and an assertion-centered ontology, which de facto contains implicit temporalities.
+- [Werner Heisenberg](http://www.wikidata.org/entity/Q40904)
 
 ### URI vs URL
 
-* URL -> https://www.wikidata.org/wiki/Q164396
-* URI -> &lt;http://www.wikidata.org/entity/Q164396&gt;
+- URL -\> https://www.wikidata.org/wiki/Q164396
+- URI -\> `<http://www.wikidata.org/entity/Q164396>`
 
 **Dereferencing** is the technical mechanism that allows to insert a **URI** in the browser and be redirected to the **URL** of the page where the entity is described (if it exists). In the case of Wikidata and our population, it is the 'card' about the persons, with all the triples (in fact *statements*) presented in a readable form.
 
@@ -45,14 +45,14 @@ To begin with, we select a few people from the population chosen for the researc
 
 For astronomers and physicists, the following properties appear to be an effective way of identifying the population::
 
-* [occupation](https://m.wikidata.org/wiki/Property:P106)
-* [field of work](https://m.wikidata.org/wiki/Property:P101)
+- [occupation](https://m.wikidata.org/wiki/Property:P106)
+- [field of work](https://m.wikidata.org/wiki/Property:P101)
 
 ### Number of persons with 'occupation' et/ou 'field of work' in astronomy and physics
 
 Figures as of February 16, 2026.
 
-```
+```         
 SELECT (COUNT(*) as ?eff)
 WHERE {
 
@@ -84,7 +84,7 @@ We use here the **UNION** clause which allows to express an **OR** condition and
 
 14327 as of February 16, 2026.
 
-```
+```         
 SELECT (COUNT(*) as ?eff)
 WHERE {
     ?item wdt:P31 wd:Q5.
@@ -94,11 +94,28 @@ WHERE {
 }  
 ```
 
-#### Physicians
+
+##### Only using occupation
+
+14327 as of February 16, 2026.
+
+```         
+SELECT (COUNT(*) as ?eff)
+WHERE {
+    ?item wdt:P31 wd:Q5.
+    {?item wdt:P106 wd:Q11063}
+    UNION
+    {?item wdt:P101 wd:Q333}  
+}  
+```
+
+
+
+#### Physicists
 
 41629 as of February 16, 2026.
 
-```
+```         
 SELECT (COUNT(*) as ?eff)
 WHERE {
     ?item wdt:P31 wd:Q5;  # Any instance of a human.
@@ -114,7 +131,7 @@ WHERE {
 
 But be careful: it's actually the sum of the two, so a person could appear more then once.
 
-```
+```         
 SELECT (COUNT(*) as ?eff)
 WHERE {
     ?item wdt:P31 wd:Q5;  # Any instance of a human.
@@ -137,7 +154,7 @@ There is an overlap of approximately 7,800 individuals who are both astronomers 
 
 Please note that **SPARQL operates in a layered manner**: the innermost layer is executed first and the result set is then sent to the next layer up.
 
-```
+```         
 SELECT (COUNT(*) as ?eff)
 WHERE {
     ### subquery adding the distinct clause
@@ -161,7 +178,7 @@ WHERE {
 
 32866 on February 21st 2026
 
-```
+```         
 SELECT (COUNT(*) as ?eff)
 WHERE
     {
@@ -171,8 +188,8 @@ WHERE
         WHERE {
         ?item wdt:P31 wd:Q5; 
               wdt:P569 ?birthDate.
-        BIND(REPLACE(str(?birthDate), "(.*)([0-9]{4})(.*)", "$2") AS ?year)
-        FILTER(xsd:integer(?year) > 1780 && xsd:integer(?year) < 1981)# Any instance of a human.
+        BIND(year(?birthDate) AS ?year)
+        FILTER(?year > 1780 && ?year < 1981)
             {?item wdt:P106 wd:Q11063}
             UNION
             {?item wdt:P101 wd:Q333} 
@@ -187,7 +204,7 @@ WHERE
 
 ### Inspect individuals
 
-```
+```         
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT DISTINCT ?item ?itemLabel ?year
@@ -204,7 +221,7 @@ WHERE {
     }  
     ?item wdt:P31 wd:Q5;  # Any instance of a human.
             wdt:P569 ?birthDate.
-  BIND(REPLACE(str(?birthDate), "(.*)([0-9]{4})(.*)", "$2") AS ?year)
+  BIND(year(?birthDate) AS ?year)
         FILTER(xsd:integer(?year) > 1780 && xsd:integer(?year) < 1981)
   
     ### Two ways of getting labels
@@ -214,12 +231,13 @@ WHERE {
     ?item rdfs:label ?itemLabel.
     FILTER(LANG(?itemLabel) = 'en')
     }  
+ORDER BY ?item    
 LIMIT 100
 ```
 
 ### Count population with English labels
 
-```
+```         
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT (COUNT(*) as ?eff)
 WHERE
@@ -230,8 +248,8 @@ WHERE
         WHERE {
         ?item wdt:P31 wd:Q5; 
               wdt:P569 ?birthDate.
-        BIND(REPLACE(str(?birthDate), "(.*)([0-9]{4})(.*)", "$2") AS ?year)
-        FILTER(xsd:integer(?year) > 1780 && xsd:integer(?year) < 1981)# Any instance of a human.
+        BIND(year(?birthDate) AS ?year)
+        FILTER(?year > 1780 && ?year < 1981)
             {?item wdt:P106 wd:Q11063}
             UNION
             {?item wdt:P101 wd:Q333} 
@@ -248,7 +266,7 @@ WHERE
 
 ### Number of individuals without English label
 
-```
+```         
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT (COUNT(*) as ?eff)
 WHERE
@@ -259,8 +277,8 @@ WHERE
         WHERE {
         ?item wdt:P31 wd:Q5; 
               wdt:P569 ?birthDate.
-        BIND(REPLACE(str(?birthDate), "(.*)([0-9]{4})(.*)", "$2") AS ?year)
-        FILTER(xsd:integer(?year) > 1780 && xsd:integer(?year) < 1981)# Any instance of a human.
+        BIND(year(?birthDate) AS ?year)
+        FILTER(?year > 1780 && ?year < 1981)
             {?item wdt:P106 wd:Q11063}
             UNION
             {?item wdt:P101 wd:Q333} 
@@ -280,7 +298,7 @@ WHERE
 
 Inspect individuals' cards and observe their properties
 
-```
+```         
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
@@ -292,8 +310,8 @@ WHERE
         WHERE {
         ?item wdt:P31 wd:Q5; 
               wdt:P569 ?birthDate.
-        BIND(REPLACE(str(?birthDate), "(.*)([0-9]{4})(.*)", "$2") AS ?year)
-        FILTER(xsd:integer(?year) > 1780 && xsd:integer(?year) < 1981)# Any instance of a human.
+        BIND(year(?birthDate) AS ?year)
+        FILTER(?year > 1780 && ?year < 1981)
             {?item wdt:P106 wd:Q11063}
             UNION
             {?item wdt:P101 wd:Q333} 
@@ -308,12 +326,12 @@ WHERE
         }  
   
         ?item rdfs:label ?itemLabel. 
-		BIND(LANG(?itemLabel) as ?iso_lang)
+        BIND(LANG(?itemLabel) as ?iso_lang)
   
        }
-	   GROUP BY ?item ?year
-	   ORDER BY ?item
-	   LIMIT 100
+       GROUP BY ?item ?year
+       ORDER BY ?item
+       LIMIT 100
 ```
 
 ## List the available properties and their numbers.
@@ -322,7 +340,7 @@ WHERE
 
 Cf. [on this page](./Wikidata-liste-proprietes-population.md) the list of properties resulting from this query.
 
-```
+```         
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wikibase: <http://wikiba.se/ontology#>
@@ -335,8 +353,8 @@ WHERE {
     WHERE {
         ?item wdt:P31 wd:Q5; 
              wdt:P569 ?birthDate.
-        BIND(REPLACE(str(?birthDate), "(.*)([0-9]{4})(.*)", "$2") AS ?year)
-        FILTER(xsd:integer(?year) > 1780 && xsd:integer(?year) < 1981)# Any instance of a human.
+        BIND(year(?birthDate) AS ?year)
+        FILTER(?year > 1780 && ?year < 1981)
             {?item wdt:P106 wd:Q11063}
             UNION
             {?item wdt:P101 wd:Q333} 
@@ -344,9 +362,9 @@ WHERE {
             {?item wdt:P106 wd:Q169470}
             UNION
             {?item wdt:P101 wd:Q413}.
-			?item ?p ?o.
+            ?item ?p ?o.
         }
-		GROUP BY ?p
+        GROUP BY ?p
     }
 
     ## we need this construct to get the label of the property
@@ -360,24 +378,58 @@ WHERE {
 ORDER BY DESC(?eff) 
 ```
 
-**NB**. Please note that timeout issues may occur when executing the query on the Wikidata SPARQL endpoint. This is because the query takes too long to process and an error message appears.
-&nbsp;
-In this case, you must restrict the period of time considered or limit the number of UNION clauses and break the query down into different parts.
+**NB**. Please note that timeout issues may occur when executing the query on the Wikidata SPARQL endpoint. This is because the query takes too long to process and an error message appears.   In this case, you must restrict the period of time considered or limit the number of UNION clauses and break the query down into different parts.
 
 Or you can switch to the QLever SPARQL Endpoint (cf. above) that normally works fine.
 
 This list is then exported and transformed to a table in order to document the sequence of operations. This is done as follows:
 
-* execute the query then download the result in csv format into your projet's repository. Cf. the file in this directory: data_queries/Wikidata/wdt_population_outgoing_properties_20260302.csv
-* open the CSV in VSCode as text and convert it to a Markdown Table using the plugin 'CSV to Markdown Table (phoihos)'
-* copy the whole table and paste it a new Markdown document, cf. [Wikidata-liste-proprietes-population.md](Wikidata-liste-proprietes-population.md)
-* close the CSV file
+- execute the query then download the result in csv format into your projet's repository. Cf. the file in this directory: data_queries/Wikidata/wdt_population_outgoing_properties_20260302.csv
+- open the CSV in VSCode as text and convert it to a Markdown Table using the plugin 'CSV to Markdown Table (phoihos)'
+- copy the whole table and paste it a new Markdown document, cf. [Wikidata-liste-proprietes-population.md](Wikidata-liste-proprietes-population.md)
+- close the CSV file
 
 In the column 'notes' of the property table you can add links to the pages where you document the treatement of the corresponding information.
 
+
+#### Simplified query, just astronomers
+
+```         
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+SELECT ?p ?propLabel ?eff ('' as ?notes)
+WHERE {
+{
+    SELECT DISTINCT  ?p  (count(*) as ?eff)
+    WHERE {
+        ?item wdt:P31 wd:Q5; 
+             wdt:P569 ?birthDate.
+        BIND(year(?birthDate) AS ?year)
+        FILTER(?year > 1780 && ?year < 1981)
+            ?item wdt:P106 wd:Q11063.
+            ?item ?p ?o.
+        }
+        GROUP BY ?p
+    }
+
+    ## we need this construct to get the label of the property
+    ## properties are also entities in Wikidata,
+    ## but only in the entities' namespace
+
+    ?prop wikibase:directClaim ?p .
+    ?prop rdfs:label ?propLabel.
+    FILTER(LANG(?propLabel) = 'en')
+    }  
+ORDER BY DESC(?eff) 
+```
+
+
 ### Incoming
 
-```
+```         
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wikibase: <http://wikiba.se/ontology#>
@@ -390,8 +442,8 @@ WHERE {
     WHERE {
         ?item wdt:P31 wd:Q5; 
              wdt:P569 ?birthDate.
-        BIND(REPLACE(str(?birthDate), "(.*)([0-9]{4})(.*)", "$2") AS ?year)
-        FILTER(xsd:integer(?year) > 1780 && xsd:integer(?year) < 1981)# Any instance of a human.
+        BIND(year(?birthDate) AS ?year)
+        FILTER(?year > 1780 && ?year < 1981)
             {?item wdt:P106 wd:Q11063}
             UNION
             {?item wdt:P101 wd:Q333} 
@@ -401,9 +453,9 @@ WHERE {
             {?item wdt:P101 wd:Q413}.
 
             ## inversed triple
-			?s ?p ?item.
+            ?s ?p ?item.
         }
-		GROUP BY ?p
+        GROUP BY ?p
     }
     ?prop wikibase:directClaim ?p .
 
@@ -415,25 +467,61 @@ ORDER BY DESC(?eff)
 
 Relevant incoming properties:
 
-
-| p                                         | propLabel              | eff     | notes |
-| ------------------------------------------- | ------------------------ | --------- | ------- |
-| http://www.wikidata.org/prop/direct/P50   | author                 | 1012032 |       |
-| http://www.wikidata.org/prop/direct/P61   | discoverer or inventor | 83956   |       |
-| http://www.wikidata.org/prop/direct/P184  | doctoral advisor       | 25018   |       |
-| http://www.wikidata.org/prop/direct/P138  | named after            | 18336   |       |
-| http://www.wikidata.org/prop/direct/P921  | main subject           | 8428    |       |
-| http://www.wikidata.org/prop/direct/P185  | doctoral student       | 7617    |       |
-| http://www.wikidata.org/prop/direct/P40   | child                  | 3218    |       |
-| http://www.wikidata.org/prop/direct/P22   | father                 | 2835    |       |
-| http://www.wikidata.org/prop/direct/P1346 | winner                 | 2644    |       |
-| http://www.wikidata.org/prop/direct/P26   | spouse                 | 2120    |       |
-| http://www.wikidata.org/prop/direct/P1066 | student of             | 2035    |       |
-| http://www.wikidata.org/prop/direct/P3373 | sibling                | 1982    |       |
-| http://www.wikidata.org/prop/direct/P1889 | different from         | 1618    |       |
-| http://www.wikidata.org/prop/direct/P802  | student                | 1375    |       |
+| p | propLabel | eff | notes |
+|-------------------------|----------------|----------------|----------------|
+| http://www.wikidata.org/prop/direct/P50 | author | 1012032 |  |
+| http://www.wikidata.org/prop/direct/P61 | discoverer or inventor | 83956 |  |
+| http://www.wikidata.org/prop/direct/P184 | doctoral advisor | 25018 |  |
+| http://www.wikidata.org/prop/direct/P138 | named after | 18336 |  |
+| http://www.wikidata.org/prop/direct/P921 | main subject | 8428 |  |
+| http://www.wikidata.org/prop/direct/P185 | doctoral student | 7617 |  |
+| http://www.wikidata.org/prop/direct/P40 | child | 3218 |  |
+| http://www.wikidata.org/prop/direct/P22 | father | 2835 |  |
+| http://www.wikidata.org/prop/direct/P1346 | winner | 2644 |  |
+| http://www.wikidata.org/prop/direct/P26 | spouse | 2120 |  |
+| http://www.wikidata.org/prop/direct/P1066 | student of | 2035 |  |
+| http://www.wikidata.org/prop/direct/P3373 | sibling | 1982 |  |
+| http://www.wikidata.org/prop/direct/P1889 | different from | 1618 |  |
+| http://www.wikidata.org/prop/direct/P802 | student | 1375 |  |
 
 This is just a portion of the resulting downloaded CSV. If you have more you should also create a dedicated page for the incoming properties.
+
+
+
+#### Simplified query
+
+```         
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+SELECT ?p ?propLabel ?eff  ('' as ?notes)
+WHERE {
+{
+    SELECT DISTINCT  ?p  (count(*) as ?eff)
+    WHERE {
+        ?item wdt:P31 wd:Q5; 
+             wdt:P569 ?birthDate.
+        BIND(year(?birthDate) AS ?year)
+        FILTER(?year > 1780 && ?year < 1981)
+            {?item wdt:P106 wd:Q11063}.
+
+            ## inversed triple
+            ?s ?p ?item.
+        }
+        GROUP BY ?p
+    }
+    ?prop wikibase:directClaim ?p .
+
+    ?prop rdfs:label ?propLabel.
+        FILTER(LANG(?propLabel) = 'en')
+    }  
+ORDER BY DESC(?eff) 
+```
+
+
+
 
 ## Define subpopulations (optional)
 
@@ -443,7 +531,7 @@ Only use if relevant for your project.
 
 ### Add the subpopulation code
 
-```
+```         
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wikibase: <http://wikiba.se/ontology#>
@@ -456,25 +544,25 @@ WHERE {
     WHERE {
         ?item wdt:P31 wd:Q5; 
              wdt:P569 ?birthDate.
-        BIND(REPLACE(str(?birthDate), "(.*)([0-9]{4})(.*)", "$2") AS ?year)
-        FILTER(xsd:integer(?year) > 1780 && xsd:integer(?year) < 1981)# Any instance of a human.
+        BIND(year(?birthDate) AS ?year)
+        FILTER(?year > 1780 && ?year < 1981)
             {?item wdt:P106 wd:Q11063.
-			BIND ('astronomer' as ?itemType)}
+            BIND ('astronomer' as ?itemType)}
             UNION
             {?item wdt:P101 wd:Q333.
-			BIND ('astronomer' as ?itemType).} 
+            BIND ('astronomer' as ?itemType).} 
             UNION
             {?item wdt:P106 wd:Q169470.
-			BIND ('physicist' as ?itemType)}
+            BIND ('physicist' as ?itemType)}
             UNION
             {?item wdt:P101 wd:Q413.
-			BIND ('physicist' as ?itemType)}
-			.
-			?item ?p ?o.
+            BIND ('physicist' as ?itemType)}
+            .
+            ?item ?p ?o.
         }
-		GROUP BY ?p ?itemType
+        GROUP BY ?p ?itemType
         ## limit to more frequent properties
-		HAVING(?eff >= 100)
+        HAVING(?eff >= 100)
     }
     ?prop wikibase:directClaim ?p .
 
@@ -486,7 +574,7 @@ ORDER BY ?propLabel ?itemType
 
 ## Same query but grouped
 
-```
+```         
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wikibase: <http://wikiba.se/ontology#>
@@ -505,32 +593,31 @@ WHERE {
     WHERE {
         ?item wdt:P31 wd:Q5; 
              wdt:P569 ?birthDate.
-        BIND(REPLACE(str(?birthDate), "(.*)([0-9]{4})(.*)", "$2") AS ?year)
-        FILTER(xsd:integer(?year) > 1780 && xsd:integer(?year) < 1981)# Any instance of a human.
+        BIND(year(?birthDate) AS ?year)
+        FILTER(?year > 1780 && ?year < 1981)
             {?item wdt:P106 wd:Q11063.
-			BIND ('astronomer' as ?itemType)}
+            BIND ('astronomer' as ?itemType)}
             UNION
             {?item wdt:P101 wd:Q333.
-			BIND ('astronomer' as ?itemType).} 
+            BIND ('astronomer' as ?itemType).} 
             UNION
             {?item wdt:P106 wd:Q169470.
-			BIND ('physicist' as ?itemType)}
+            BIND ('physicist' as ?itemType)}
             UNION
             {?item wdt:P101 wd:Q413.
-			BIND ('physicist' as ?itemType)}
-			.
-			?item ?p ?o.
+            BIND ('physicist' as ?itemType)}
+            .
+            ?item ?p ?o.
         }
-		GROUP BY ?p ?itemType
-		HAVING(?eff >= 100)
+        GROUP BY ?p ?itemType
+        HAVING(?eff >= 100)
     }
     ?prop wikibase:directClaim ?p .
 
     ?prop rdfs:label ?propLabel.
         FILTER(LANG(?propLabel) = 'en')
     }  
-	}
-	GROUP BY ?p ?propLabel
+    }
+    GROUP BY ?p ?propLabel
      ORDER BY desc(?max_eff)
-
 ```

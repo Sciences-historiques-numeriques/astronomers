@@ -189,7 +189,7 @@ Dans l'exploration d'une population, on pourrait partir du métier ou autre form
                    ?s1 dbo:birthYear ?birthDate .
                    }
           }
-    LIMIT 10
+    LIMIT 10
 
 * Ici on utilise la propriété *dbo:occupation* en lien avec le concept (occupation) d'astronome (une ressource, dbr) pour retrover toutes les ressources en sujet qui ont 
 * on associe en même temps la propriété facultative années de naissance
