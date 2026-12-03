@@ -409,7 +409,7 @@ WHERE {
              wdt:P569 ?birthDate.
         BIND(year(?birthDate) AS ?year)
         FILTER(?year > 1780 && ?year < 1981)
-            ?item wdt:P106 wd:Q11063.
+            {?item wdt:P106 wd:Q11063.}
             ?item ?p ?o.
         }
         GROUP BY ?p

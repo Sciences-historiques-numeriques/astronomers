@@ -48,11 +48,11 @@ ORDER BY ?item
 
 ### Import the result into the database
 
-* Create on your computer a directory outside the directory of your GitHub repository called *data*
+* Create on your computer, in the directory of your GitHub repository, a directory called *data*
 * Create a sub-directory of the *data* directory called *wdt_csv_data*
 * Download the CSV version of the SPARQL query result and save it in the *wdt_csv_data* directory with the name **import_person.csv**
 * Download and open the [DBeaver software](https://dbeaver.io/)
-* Create a new Sqlite database **data_analysis.db** in your *data* directory (outside the GitHub repository!)
+* Create a new Sqlite database **data_analysis.db** in your *data* directory
 * Open your database in DBeaver
 * Right-click on *Tables* > Import data
 * Choose the *import_person.csv* file that you just downladed from Wikidata
