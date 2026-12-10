@@ -2,7 +2,7 @@
 
 &nbsp;
 
-In this notebook we describe the steps needed to import the data into a SQlite relational database, that we'll call *data_analysis.db* .
+In this notebook we describe the steps needed to import the data into a **new SQlite relational database**, that we'll call *data_analysis.db* .
 
 First we check the basic properties of the population: name, gender, year of birth.
 

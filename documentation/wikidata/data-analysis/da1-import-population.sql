@@ -1,7 +1,7 @@
 
 -- explore first rows, all columns
 SELECT *
-FROM import_person
+FROM import_person ip 
 LIMIT 10;
 
 
@@ -13,7 +13,7 @@ LIMIT 10;
 
 
 -- observe if a person has many rows
-SELECT person_uri, COUNT(*) as num
+SELECT person_uri, COUNT(*) as num, group_concat(year, ',')
 FROM import_person
 GROUP BY person_uri
 ORDER BY num DESC
@@ -44,10 +44,15 @@ CREATE UNIQUE INDEX idx_person ON person(wikidata_uri);
 
 
 -- prepare data import from the import table
-SELECT DISTINCT person_uri , MIN("year"), MIN(gender_label)
+SELECT DISTINCT person_uri, MIN("year"), MIN(gender_label)
 FROM import_person
 GROUP BY person_uri
 LIMIT 10;
+
+
+
+
+
 
 -- import the data to the person table
 INSERT INTO person (wikidata_uri, birth_year, gender)
@@ -99,12 +104,54 @@ FROM person_label
 GROUP BY person_uri 
 having count(*) > 1;
 
+   		
+   		
 -- persons without label
 SELECT COUNT(*)
 FROM person p 
    LEFT JOIN person_label pl 
    		ON pl.person_uri = p.wikidata_uri 
 WHERE pl.person_label IS NULL;
+
+
+-- persons without label
+SELECT p.pk_person, pl.person_label 
+FROM person p 
+   LEFT JOIN  person_label pl 
+   		ON pl.person_uri = p.wikidata_uri 
+WHERE pl.person_label IS NULL;
+
+
+
+
+
+-- create a new table for the non english labels
+CREATE TABLE "person_label_non_engl" (
+	person_uri VARCHAR(50),
+	person_label VARCHAR(50)
+);
+
+
+
+-- persons with same uri and label
+SELECT pl.person_label, pl.person_uri
+FROM person_label pl 
+   JOIN  person_label_non_engl plne 
+   		ON plne.person_label = pl.person_label 
+   		and plne.person_uri = pl.person_uri ;
+
+-- find double cards-names
+select *
+from person_label_non_engl plne 
+where plne.person_uri IN ('[URI1]', '[URI1]');
+
+-- delete manually the rows
+
+-- import the non english labels
+INSERT INTO person_label (person_uri, person_label )
+select person_uri, person_label
+FROM person_label_non_engl plne ;
+
 
 
 -- add the labels where they exist
