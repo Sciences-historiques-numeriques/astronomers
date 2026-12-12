@@ -83,7 +83,7 @@ LIMIT 200
 
 Cf. the [Wikidata documentation about statements](https://www.wikidata.org/wiki/Help:Statements) 
 
-See also [this document](./wikidata-sparql-statements-tutorial.md) that summarizes the way you query the Wikidata statements.
+See also [this tutorial (English)](./wikidata-sparql-statements-tutorial-en.md) or [in French](./wikidata-sparql-statements-tutorial-fr.md) that summarizes the way you query the Wikidata statements.
 
 
 ### Membership with role
@@ -160,7 +160,7 @@ LIMIT 100
 
 
 
-## Query about memberships in an organization, with optional dates if known
+## Query about memberships in an organisation, with optional dates if known
 
 In this query we must step outside the classic framework of the simple 'member of' property and work through the assertion, the *statement*. A _Wikidata_ statement appears in some ways as a temporal entity, even when it only links together two main entities, such as a property.
 
@@ -168,7 +168,7 @@ In this query we must step outside the classic framework of the simple 'member o
 
 ```
      SELECT DISTINCT ?person ?personLabel ?birthDate ?statement 
-     ?organization ?organizationLabel 
+     ?organisation ?organisationLabel 
      ?startTime ?endTime
     where {
     
@@ -185,7 +185,7 @@ In this query we must step outside the classic framework of the simple 'member o
 
           FILTER( 1780 < year(?birthDate) && year(?birthDate) < 1981 )
                   
-                  ?statement ps:P463 ?organization.
+                  ?statement ps:P463 ?organisation.
                 
       OPTIONAL
       {
@@ -208,7 +208,7 @@ In this query we must step outside the classic framework of the simple 'member o
 
 
 ```
-     SELECT DISTINCT ?person ?organization ?startYear ?endYear 
+     SELECT DISTINCT ?person ?organisation ?startYear ?endYear 
 
     where {
     
@@ -225,7 +225,7 @@ In this query we must step outside the classic framework of the simple 'member o
 
           FILTER( 1780 < year(?birthDate) && year(?birthDate) < 1981 )
                   
-                  ?statement ps:P463 ?organization.
+                  ?statement ps:P463 ?organisation.
                 
       OPTIONAL
       {
@@ -237,7 +237,50 @@ In this query we must step outside the classic framework of the simple 'member o
             BIND(year(?endTime) as ?endYear)
 
     }
-    ORDER BY ?person ?organization
+    ORDER BY ?person ?organisation
 
   
 ```
+
+* Export the result as a CSV file
+* Import it into a table called *import_memberships*
+
+
+### Import organisations
+
+```
+SELECT DISTINCT ?organisation (MIN(?orgLabel) as ?org_label) (MAX(?inceptionYear) as ?begin_year) 
+WHERE {    
+        { ?person wdt:P106 wd:Q11063 }   # astronomer
+        UNION { ?person wdt:P101 wd:Q333 }   # astronomy
+        UNION { ?person wdt:P106 wd:Q169470 } # physicist
+        UNION { ?person wdt:P101 wd:Q413 }   # physics
+
+        ?person wdt:P31 wd:Q5 ;
+                wdt:P569 ?birthDate ;
+
+                # member of
+                p:P463 ?statement.
+
+        FILTER( 1780 < year(?birthDate) && year(?birthDate) < 1981 )
+                
+                ?statement ps:P463 ?organisation.
+
+        OPTIONAL
+        {
+                ?organisation rdfs:label ?orgLabel.
+                FILTER (LANG(?orgLabel) IN ('de','en','fr'))
+        }
+
+        OPTIONAL {
+        ?organisation wdt:P571 ?inceptionDate.
+        }
+        BIND(year(?inceptionDate) as ?inceptionYear)
+        }
+        GROUP BY ?organisation
+        ORDER BY ?organisation
+
+```
+
+* Export the result as a CSV file
+* Import it into a table called *import_organisations*

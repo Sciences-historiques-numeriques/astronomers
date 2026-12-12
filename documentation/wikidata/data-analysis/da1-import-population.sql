@@ -11,6 +11,18 @@ FROM import_person
 LIMIT 10;
 
 
+SELECT *
+FROM import_person
+where person_uri = 'http://www.wikidata.org/entity/Q88653711'
+ORDER BY person_uri
+LIMIT 100;
+
+
+SELECT person_uri, COUNT(*) as num, group_concat(year, ',')
+FROM import_person
+GROUP BY person_uri
+ORDER BY num DESC
+LIMIT 10;
 
 -- observe if a person has many rows
 SELECT person_uri, COUNT(*) as num, group_concat(year, ',')

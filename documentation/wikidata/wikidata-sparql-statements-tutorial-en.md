@@ -1,4 +1,4 @@
-# Wikidata SPARQL Tutorial: Statement Queries
+  # Wikidata SPARQL Tutorial: Statement Queries
 
 Chat with the Google AI Mode assistant on December 10th 2026
 

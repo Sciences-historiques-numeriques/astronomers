@@ -130,6 +130,49 @@ GROUP BY ?birth_place_uri
   * activate a connection to the database
   * run the different queries
 
+
+### Get the names of the birth places
+
+```
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+
+SELECT ?birth_place_uri (MIN(?place_label) as ?name)
+#SELECT (COUNT(*) AS ?n)
+WHERE {  
+       {SELECT DISTINCT ?birth_place_uri
+        WHERE {  
+            {?item wdt:P106 wd:Q11063}  # astronomer
+            UNION
+            {?item wdt:P101 wd:Q333}     # astronomy
+            UNION
+            {?item wdt:P106 wd:Q169470}  # physicist
+            UNION
+            {?item wdt:P101 wd:Q413}     # physics   
+  
+            ?item wdt:P31 wd:Q5;  # Any instance of a human.
+                wdt:P569 ?birthDate; # It must necessarily have a birth date property
+        BIND(year(?birthDate) as ?year)
+        FILTER(xsd:integer(?year) > 1780 && xsd:integer(?year) < 1981 )
+   
+       ?item wdt:P19 ?birth_place_uri.
+          }
+        }
+   
+       ?birth_place_uri rdfs:label ?place_label.
+            FILTER(LANG(?place_label) = 'en')
+   
+        }
+GROUP BY ?birth_place_uri
+```
+* export the place labels as CSV file: import_birth_places_labels.csv
+* 
+
+
+
 ## Export the data for analysis in the Python notebook
 
 Cf. the file **[da2-birth-places.sql](da2-birth-places.sql)** -> Query for analysis in notebook: persons and birth places

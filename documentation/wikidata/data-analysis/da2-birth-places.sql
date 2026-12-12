@@ -120,6 +120,7 @@ notes TEXT,
 dbpedia_uri TEXT,
 wikidata_uri TEXT);
 
+
 --DROP INDEX idx_person;
 CREATE UNIQUE INDEX idx_geo_place ON geo_place(wikidata_uri);
 
