@@ -218,30 +218,35 @@ group BY im.organisation, io.org_label
 order by number desc;
 
 
+SELECT wikidata_uri, birth_year+40 begin_year,
+birth_year+65 end_year
+FROM person
+limit 10;
 
 
 
 WITH RECURSIVE
 cnt(x,y) AS (
-    SELECT 1781,1811
+    SELECT 1781,1801
     UNION ALL
     SELECT x+20, y+20 FROM cnt
     WHERE x < 2021
 ),
 tw1 AS (
-    SELECT wikidata_uri, birth_year+45 age_member, COUNT(*) as effectif
-    FROM person
-    GROUP BY birth_year
-    )
-SELECT (io.org_label || '_' || io.begin_year ) org_label_year, x || '_' || y period,  SUM(tw1.effectif) effectif_total 
+	SELECT wikidata_uri, birth_year+40 begin_year,
+	birth_year+65 end_year
+	FROM person
+	)
+SELECT (io.org_label || '_' || io.begin_year ) org_label_year, x || '_' || y period,  COUNT(*) effectif_total 
 FROM import_memberships im, import_organisations io, cnt, tw1
 WHERE io.organisation = im.organisation 
 and tw1.wikidata_uri = im.person 
 and io.organisation in 
+	-- subquery that only uses bigger organisations
 	(SELECT im.organisation
 	from import_memberships im 
 	group BY im.organisation
-	having count(*) >= 200 )
-and tw1.age_member >= cnt.x 
-AND tw1.age_member < cnt.y
-GROUP BY x,y,io.org_label, io.begin_year;
+	having count(*) >= 300 )
+and tw1.end_year >= cnt.x 
+AND tw1.begin_year < cnt.y
+GROUP BY x,y, io.org_label, io.begin_year;

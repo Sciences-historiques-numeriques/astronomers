@@ -52,6 +52,7 @@ weill-*
 !/Wikidata/wdt_organisations_properties_20250502.csv
 !/Wikidata/idref_books_properties_20250425.csv
 !/Wikidata/idref_persons_incoming_properties_20250425.csv
+!/docs/data/20261215_data_visualisation.csv
 
 # CSV non versionnés, sauf exceptions
 *.svg

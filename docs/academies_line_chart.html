@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Occurrences par institution et par période</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root { --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#e2e2dc; --accent:#2a5bd7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); }
+  header { padding:20px 28px 8px; }
+  h1 { margin:0 0 4px; font-size:1.3rem; font-weight:600; }
+  header p { margin:0; color:var(--muted); font-size:.9rem; }
+  .layout { display:grid; grid-template-columns: 300px 1fr; gap:20px; padding:16px 28px 28px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  aside { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; max-height:80vh; overflow:auto; }
+  .controls { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  button, .file-label { font:inherit; font-size:.8rem; padding:5px 10px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+  button:hover, .file-label:hover { border-color:var(--accent); color:var(--accent); }
+  button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  input[type=search] { width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; font-size:.85rem; margin-bottom:10px; }
+  .item { display:flex; align-items:center; gap:8px; padding:4px 2px; font-size:.82rem; cursor:pointer; border-radius:4px; }
+  .item:hover { background:#f2f2ee; }
+  .item.off { opacity:.35; }
+  .swatch { width:22px; height:0; border-top-width:3px; border-top-style:solid; flex:none; }
+  .item small { color:var(--muted); margin-left:auto; }
+  main { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; min-height:520px; position:relative; }
+  .chart-wrap { position:relative; height:70vh; min-height:460px; }
+  .opts { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; align-items:center; font-size:.8rem; color:var(--muted); }
+  input[type=file] { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Occurrences par institution et par période</h1>
+  <p>Cliquez sur une institution pour l'afficher/masquer · survolez une ligne pour la mettre en évidence</p>
+</header>
+
+<div class="layout">
+  <aside>
+    <input type="search" id="filter" placeholder="Filtrer les institutions…">
+    <div class="controls">
+      <button id="all">Tout afficher</button>
+      <button id="none">Tout masquer</button>
+      <button id="top5">Top 5</button>
+    </div>
+    <div id="legend"></div>
+  </aside>
+
+  <main>
+    <div class="opts">
+      Échelle :
+      <button id="lin" class="active">Linéaire</button>
+      <button id="log">Logarithmique</button>
+      <span style="margin-left:auto"></span>
+      <label class="file-label" for="csvfile">Charger un autre CSV…</label>
+      <input type="file" id="csvfile" accept=".csv,text/csv">
+    </div>
+    <div class="chart-wrap"><canvas id="chart"></canvas></div>
+  </main>
+</div>
+
+<script>
+const CSV = `period,Academia Europaea_1988,Académie américaine des arts et des sciences_1780,Académie américaine des sciences_1863,Académie bavaroise des sciences_1759,Académie chinoise des sciences_1949,Académie des sciences de Göttingen_1751,Académie des sciences de l'URSS_1925,Académie des sciences de Russie_1724,Académie des sciences de Turin_1783,Académie des sciences_1666,Académie hongroise des sciences_1825,Académie Léopoldine_1652,Académie nationale d'ingénierie des États-Unis_1964,Académie nationale des Lyncéens_1870,Académie royale des sciences de Prusse_1700,Académie royale des sciences de Suède_1739,Académie royale néerlandaise des arts et des sciences_1808,American Philosophical Society_1743,American Physical Society_1899,International Astronomical Union_1919,Royal Society_1660
+1821_1841,,32,9,31,,35,,17,47,36,14,32,,14,36,29,9,7,,1,74
+1841_1861,,77,41,64,,76,,58,94,76,20,69,,57,74,63,25,24,,1,146
+1861_1881,,102,74,78,,92,,70,79,73,20,115,,116,89,78,35,44,,1,171
+1881_1901,,111,105,67,,83,15,69,78,76,37,175,,176,88,89,48,55,4,7,184
+1901_1921,,136,142,62,,91,43,108,73,94,46,197,,179,81,88,60,98,12,33,201
+1921_1941,,187,190,65,3,100,65,155,59,85,46,171,4,156,57,100,65,127,41,72,220
+1941_1961,16,379,393,71,52,77,154,288,58,103,54,194,63,159,24,113,87,184,100,246,296
+1961_1981,213,691,714,64,177,58,276,438,68,156,88,203,200,178,1,127,105,213,218,912,431
+1981_2001,453,757,805,46,190,42,188,360,61,159,91,211,195,165,,135,103,123,321,1777,469
+2001_2021,375,451,482,18,111,17,39,165,36,101,54,160,66,89,,82,73,32,243,1962,274
+2021_2041,106,118,130,6,38,5,1,21,10,22,11,68,8,22,,22,31,3,79,902,57`;
+
+// 12 distinct colours × 2 dash styles → 24 unique series styles
+const COLORS = ['#2a5bd7','#e8590c','#2b8a3e','#c2255c','#7048e8','#0c8599',
+                '#e67700','#5c940d','#a61e4d','#1864ab','#862e9c','#495057'];
+const DASHES = [[], [6,4]];
+
+let chart;
+
+function parseCSV(text) {
+  // simple CSV parser with quote support
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i+1] === '"') { cur += '"'; i++; }
+      else if (c === '"') q = false;
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i+1] === '\n') i++;
+      row.push(cur); cur = '';
+      if (row.some(v => v.trim() !== '')) rows.push(row);
+      row = [];
+    } else cur += c;
+  }
+  row.push(cur);
+  if (row.some(v => v.trim() !== '')) rows.push(row);
+  return rows;
+}
+
+function splitLabel(h) {
+  // "Royal Society_1660" → { name: "Royal Society", year: "1660" }
+  const m = h.match(/^(.*)_(\d{3,4})$/);
+  return m ? { name: m[1], year: m[2] } : { name: h, year: '' };
+}
+
+function build(text) {
+  const rows = parseCSV(text.trim());
+  const header = rows[0];
+  const periods = rows.slice(1).map(r => r[0].replace('_', '–'));
+
+  const datasets = header.slice(1).map((h, j) => {
+    const { name, year } = splitLabel(h);
+    const data = rows.slice(1).map(r => {
+      const v = (r[j+1] ?? '').trim();
+      return v === '' ? null : Number(v);
+    });
+    const color = COLORS[j % COLORS.length];
+    return {
+      label: name, year,
+      data,
+      total: data.reduce((a, b) => a + (b || 0), 0),
+      borderColor: color,
+      backgroundColor: color,
+      borderDash: DASHES[Math.floor(j / COLORS.length) % DASHES.length],
+      borderWidth: 2,
+      pointRadius: 3,
+      pointHoverRadius: 6,
+      tension: 0.25,
+      spanGaps: false,
+    };
+  });
+
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('chart'), {
+    type: 'line',
+    data: { labels: periods, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'nearest', intersect: false, axis: 'xy' },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: items => 'Période ' + items[0].label,
+            label: ctx => {
+              const d = ctx.dataset;
+              return ` ${d.label}${d.year ? ' (' + d.year + ')' : ''} : ${ctx.parsed.y}`;
+            }
+          }
+        }
+      },
+      onHover: (e, els) => highlight(els.length ? els[0].datasetIndex : null),
+      scales: {
+        x: { title: { display: true, text: 'Période' }, grid: { display: false } },
+        y: { title: { display: true, text: "Nombre d'occurrences" }, beginAtZero: true, type: 'linear' }
+      }
+    }
+  });
+  document.getElementById('chart').onmouseleave = () => highlight(null);
+  renderLegend();
+}
+
+function highlight(idx) {
+  chart.data.datasets.forEach((d, i) => {
+    const base = COLORS[i % COLORS.length];
+    const dim = idx !== null && i !== idx;
+    d.borderColor = dim ? base + '26' : base;
+    d.backgroundColor = dim ? base + '26' : base;
+    d.borderWidth = idx === i ? 3.5 : 2;
+  });
+  chart.update('none');
+  document.querySelectorAll('.item').forEach(el =>
+    el.style.fontWeight = (idx !== null && +el.dataset.i === idx) ? '600' : '');
+}
+
+function renderLegend() {
+  const box = document.getElementById('legend');
+  const q = document.getElementById('filter').value.toLowerCase();
+  box.innerHTML = '';
+  chart.data.datasets.forEach((d, i) => {
+    if (q && !d.label.toLowerCase().includes(q)) return;
+    const el = document.createElement('div');
+    el.className = 'item' + (chart.isDatasetVisible(i) ? '' : ' off');
+    el.dataset.i = i;
+    el.innerHTML = `<span class="swatch" style="border-top-color:${COLORS[i % COLORS.length]};border-top-style:${d.borderDash.length ? 'dashed' : 'solid'}"></span>
+                    <span>${d.label}</span><small>${d.year}</small>`;
+    el.title = `Total : ${d.total}`;
+    el.onclick = () => { chart.setDatasetVisibility(i, !chart.isDatasetVisible(i)); chart.update(); renderLegend(); };
+    el.onmouseenter = () => chart.isDatasetVisible(i) && highlight(i);
+    el.onmouseleave = () => highlight(null);
+    box.appendChild(el);
+  });
+}
+
+function setAll(fn) {
+  chart.data.datasets.forEach((d, i) => chart.setDatasetVisibility(i, fn(d, i)));
+  chart.update(); renderLegend();
+}
+
+document.getElementById('all').onclick  = () => setAll(() => true);
+document.getElementById('none').onclick = () => setAll(() => false);
+document.getElementById('top5').onclick = () => {
+  const top = [...chart.data.datasets].map((d, i) => [d.total, i]).sort((a, b) => b[0] - a[0]).slice(0, 5).map(x => x[1]);
+  setAll((d, i) => top.includes(i));
+};
+document.getElementById('filter').oninput = renderLegend;
+
+function setScale(type) {
+  chart.options.scales.y.type = type;
+  chart.options.scales.y.beginAtZero = type === 'linear';
+  chart.update();
+  document.getElementById('lin').classList.toggle('active', type === 'linear');
+  document.getElementById('log').classList.toggle('active', type === 'logarithmic');
+}
+document.getElementById('lin').onclick = () => setScale('linear');
+document.getElementById('log').onclick = () => setScale('logarithmic');
+
+document.getElementById('csvfile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { build(r.result); setScale('linear'); };
+  r.readAsText(f, 'UTF-8');
+};
+
+build(CSV);
+</script>
+</body>
+</html>
