@@ -63,7 +63,10 @@ LIMIT 10;
 
 
 
-
+-- empty the table
+DELETE FROM person;
+-- reset the pk_person key, next will be 1
+DELETE FROM sqlite_sequence WHERE name='person';
 
 
 -- import the data to the person table
