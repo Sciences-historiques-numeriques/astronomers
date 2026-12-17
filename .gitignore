@@ -2,6 +2,13 @@
 ## configuration !
 config.py
 
+
+
+## the Continue plugin directory
+.continue
+
+
+
 # fichier de test 
 documentation/wikidata/data-production/test-fuseki.md
 documentation/wikidata/data-production/test-allegrograph.sparqlbook
