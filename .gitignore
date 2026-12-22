@@ -60,8 +60,9 @@ weill-*
 !/Wikidata/idref_books_properties_20250425.csv
 !/Wikidata/idref_persons_incoming_properties_20250425.csv
 !/docs/data/20261215_data_visualisation.csv
+!/data_queries/Wikidata/20261219_organisations_lines_over_100.csv
 
-# CSV non versionnés, sauf exceptions
+# svg non versionnés, sauf exceptions
 *.svg
 
 !/notebooks_jupyter/wikidata_exploration/images/biggest_egos_education_relationships_component_1851_1900.svg

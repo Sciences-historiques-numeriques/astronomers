@@ -225,6 +225,25 @@ limit 10;
 
 
 
+
+/*
+ * FINAL RESULT 
+ * 
+ * Data export for visualisation
+ * 
+ * Adapt the query to your population.
+ * 
+ * Execute this query, than export 
+ * the data in CSV format (button Export data at the bottom 
+ * of the result window in DBeaver)
+ * 
+ * Import the CSV to Calc or Excel,
+ * or upload it to thiw website: 
+ * https://historian.digital/astronomers/academies_line_chart.html
+ * using the button "Charger un autre CSV"
+ *  
+ */
+
 WITH RECURSIVE
 cnt(x,y) AS (
     SELECT 1781,1801
@@ -246,7 +265,58 @@ and io.organisation in
 	(SELECT im.organisation
 	from import_memberships im 
 	group BY im.organisation
-	having count(*) >= 300 )
+	having count(*) >= 100 )
 and tw1.end_year >= cnt.x 
 AND tw1.begin_year < cnt.y
 GROUP BY x,y, io.org_label, io.begin_year;
+
+
+/*
+ * Create a VIEW (a stored query)
+ * that can be directly reused to 
+ * update the data
+ * 
+ */
+
+CREATE VIEW v_nombre_appartenances_par_periode AS 
+WITH RECURSIVE
+cnt(x,y) AS (
+    SELECT 1781,1801
+    UNION ALL
+    SELECT x+20, y+20 FROM cnt
+    WHERE x < 2021
+),
+tw1 AS (
+	SELECT wikidata_uri, birth_year+40 begin_year,
+	birth_year+65 end_year
+	FROM person
+	)
+SELECT (io.org_label || '_' || io.begin_year ) org_label_year, x || '_' || y period,  COUNT(*) effectif_total 
+FROM import_memberships im, import_organisations io, cnt, tw1
+WHERE io.organisation = im.organisation 
+and tw1.wikidata_uri = im.person 
+and io.organisation in 
+	-- subquery that only uses bigger organisations
+	(SELECT im.organisation
+	from import_memberships im 
+	group BY im.organisation
+	having count(*) >= 100 )
+and tw1.end_year >= cnt.x 
+AND tw1.begin_year < cnt.y
+GROUP BY x,y, io.org_label, io.begin_year;
+
+
+/*
+ * Query the view directly,
+ * if the data is update the view will also be updated
+ * 
+ */
+
+SELECT *
+FROM v_nombre_appartenances_par_periode;
+
+
+
+
+
+
