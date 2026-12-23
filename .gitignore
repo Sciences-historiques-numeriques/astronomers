@@ -20,16 +20,26 @@ notebooks_jupyter/wikidata_exploration/da4_AFC-test.ipynb
 # dossiers import csv
 /data/wdt_csv_data
 
+
+# SQlite databases
+*.db
+
+
 ## database trop volumineuse pour GitHub
 # mettre en ligne un fichier zippé
 data/astronomers_import_before_202511.db
 
 data/data_analysis.db
 
+data/astronomers_import.db
+
+# autorisées
+!data/data-import-2026SA.db
+
+
 # les csv téléchargés ne seront plus versionnés
 DBPedia/exports_csv
 
-*.db
 
 *.gexf
 *.graphml
